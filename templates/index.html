@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>animelist</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#0d0d12;--bg2:#13131c;--bg3:#1a1a27;--bg4:#222233;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0f0f8;--text2:#9090b0;--text3:#5a5a78;
+  --accent:#7c6aff;--accent2:#a594ff;--accent-dim:rgba(124,106,255,0.15);
+  --watching:#3dd68c;--watching-dim:rgba(61,214,140,0.13);
+  --plan:#60a5fa;--plan-dim:rgba(96,165,250,0.13);
+  --completed:#a78bfa;--completed-dim:rgba(167,139,250,0.13);
+  --dropped:#f87171;--dropped-dim:rgba(248,113,113,0.13);
+  --hold:#fbbf24;--hold-dim:rgba(251,191,36,0.13);
+  --font-d:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+  --r:10px;--rl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(13,13,18,0.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;gap:20px}
+.logo{font-family:var(--font-d);font-size:20px;font-weight:800;letter-spacing:-.3px;flex-shrink:0;text-decoration:none;color:var(--text)}
+.logo span{color:var(--accent2)}
+.search-wrap{flex:1;max-width:300px;position:relative}
+.search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:24px;padding:8px 14px 8px 35px;color:var(--text);font-family:var(--font-b);font-size:13px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--border2)}
+.search-wrap input::placeholder{color:var(--text3)}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn-add{display:flex;align-items:center;gap:6px;background:var(--accent);border:none;border-radius:20px;padding:8px 16px;color:#fff;font-family:var(--font-b);font-size:13px;font-weight:500;cursor:pointer;transition:opacity .2s;text-decoration:none}
+.btn-add:hover{opacity:.85}
+.btn-ghost{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:var(--text2);font-size:13px;cursor:pointer;transition:color .15s;text-decoration:none}
+.btn-ghost:hover{color:var(--text)}
+.btn-icon{width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;font-size:15px;transition:color .15s;text-decoration:none}
+.btn-icon:hover{color:var(--text)}
+
+/* LAYOUT */
+.app-body{display:flex;min-height:calc(100vh - 60px)}
+aside{width:210px;flex-shrink:0;border-right:1px solid var(--border);padding:20px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.nav-section{padding:0 10px;margin-bottom:20px}
+.nav-stitle{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:0 8px;margin-bottom:5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--r);color:var(--text2);cursor:pointer;font-size:13px;transition:background .15s,color .15s;text-decoration:none;user-select:none}
+.nav-item i{font-size:16px;flex-shrink:0}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent2);font-weight:500}
+.nav-item .cnt{margin-left:auto;font-size:11px;background:var(--bg4);border-radius:10px;padding:1px 7px;color:var(--text3)}
+.nav-item.active .cnt{background:var(--accent-dim);color:var(--accent2)}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+main{flex:1;padding:26px 28px;min-width:0}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;font-weight:500}
+.stat-value{font-family:var(--font-d);font-size:22px;font-weight:700}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filter-tabs{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:3px}
+.ftab{padding:5px 13px;border-radius:20px;font-size:12px;color:var(--text2);cursor:pointer;transition:background .15s,color .15s;user-select:none;white-space:nowrap;text-decoration:none}
+.ftab:hover{color:var(--text)}
+.ftab.active{background:var(--accent);color:#fff;font-weight:500}
+.sort-sel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;color:var(--text2);font-family:var(--font-b);font-size:12px;outline:none;cursor:pointer}
+.view-toggle{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:3px;margin-left:auto}
+.vbtn{width:29px;height:29px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text3);cursor:pointer;font-size:15px;transition:background .15s,color .15s}
+.vbtn:hover{color:var(--text2)}
+.vbtn.active{background:var(--bg4);color:var(--text)}
+
+/* TABLE */
+.at{width:100%;border-collapse:collapse}
+.at th{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;text-align:left;padding:7px 10px;border-bottom:1px solid var(--border)}
+.at th:first-child{padding-left:0}
+.arow{border-bottom:1px solid var(--border);transition:background .15s}
+.arow:hover{background:var(--bg2)}
+.arow td{padding:10px 10px;vertical-align:middle}
+.arow td:first-child{padding-left:0}
+.thumb{width:36px;height:52px;border-radius:5px;background:var(--bg4);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:16px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.tcell{display:flex;align-items:center;gap:10px}
+.ttitle{font-size:14px;font-weight:500;color:var(--text);line-height:1.3}
+.tsub{font-size:11px;color:var(--text3);margin-top:2px}
+.sbadge{display:inline-flex;align-items:center;font-size:12px;font-weight:500;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.epcell{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.epbtn{width:22px;height:22px;border-radius:50%;background:var(--bg4);border:1px solid var(--border);color:var(--text2);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;flex-shrink:0;font-weight:500;line-height:1}
+.epbtn:hover{background:var(--bg3);color:var(--text)}
+.epcnt{font-size:13px;color:var(--text);min-width:52px;text-align:center}
+.stars{display:flex;gap:2px}
+.star{font-size:15px;color:var(--text3);cursor:pointer;transition:color .1s}
+.star.on{color:#fbbf24}
+.star:hover{color:#fbbf24}
+.rowact{display:flex;gap:5px;opacity:0;transition:opacity .15s}
+.arow:hover .rowact{opacity:1}
+.actbtn{width:27px;height:27px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:color .15s,border-color .15s}
+.actbtn:hover{color:var(--text);border-color:var(--border2)}
+.actbtn.del:hover{color:var(--dropped);border-color:var(--dropped)}
+
+/* GRID */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s;position:relative}
+.gcard:hover{border-color:var(--border2);transform:translateY(-2px)}
+.gposter{width:100%;aspect-ratio:2/3;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--text3);overflow:hidden;position:relative}
+.gposter img{width:100%;height:100%;object-fit:cover}
+.gposter-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,13,18,.9) 0%,transparent 50%);opacity:0;transition:opacity .2s;display:flex;align-items:flex-end;padding:8px;gap:5px}
+.gcard:hover .gposter-overlay{opacity:1}
+.gsbadge{position:absolute;top:7px;left:7px;font-size:10px;font-weight:500;border-radius:5px;padding:2px 7px}
+.ginfo{padding:9px 11px 11px}
+.gtitle{font-size:12.5px;font-weight:500;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px}
+.gmeta{font-size:11px;color:var(--text3)}
+
+/* EMPTY */
+.empty{text-align:center;padding:70px 20px;color:var(--text3)}
+.empty i{font-size:44px;margin-bottom:14px;display:block}
+.empty h3{font-size:15px;color:var(--text2);margin-bottom:7px;font-family:var(--font-d)}
+.empty p{font-size:13px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;width:100%;max-width:500px;padding:30px;transform:scale(.96) translateY(8px);transition:transform .2s}
+.overlay.open .modal{transform:scale(1) translateY(0)}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.mtitle{font-family:var(--font-d);font-size:19px;font-weight:700}
+.mclose{width:30px;height:30px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;font-size:15px;transition:color .15s}
+.mclose:hover{color:var(--text)}
+.mfield{margin-bottom:14px}
+.mfield label{display:block;font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.mfield input,.mfield select,.mfield textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;color:var(--text);font-family:var(--font-b);font-size:14px;outline:none;transition:border-color .2s}
+.mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--accent)}
+.mfield select option{background:var(--bg3)}
+.mfield textarea{resize:vertical;min-height:70px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.mftr{display:flex;gap:9px;margin-top:22px}
+.mbtn-c{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px;color:var(--text2);font-family:var(--font-b);font-size:14px;cursor:pointer;transition:color .15s}
+.mbtn-c:hover{color:var(--text)}
+.mbtn-s{flex:2;background:var(--accent);border:none;border-radius:var(--r);padding:10px;color:#fff;font-family:var(--font-b);font-size:14px;font-weight:500;cursor:pointer;transition:opacity .2s}
+.mbtn-s:hover{opacity:.88}
+.mstars{display:flex;gap:5px}
+.mstar{font-size:22px;color:var(--text3);cursor:pointer;transition:color .1s,transform .1s}
+.mstar:hover{transform:scale(1.15)}
+.mstar.on{color:#fbbf24}
+.thumb-prev{width:50px;height:72px;border-radius:7px;object-fit:cover;background:var(--bg4);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:20px;overflow:hidden}
+.thumb-prev img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.loader{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* AUTOCOMPLETE */
+.ac-dropdown{position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);z-index:400;max-height:280px;overflow-y:auto;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.ac-item{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;transition:background .1s}
+.ac-item:hover,.ac-item.focused{background:var(--bg4)}
+.ac-thumb{width:28px;height:40px;border-radius:3px;object-fit:cover;background:var(--bg4);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:13px;overflow:hidden}
+.ac-thumb img{width:100%;height:100%;object-fit:cover;border-radius:3px}
+.ac-info{flex:1;min-width:0}
+.ac-title{font-size:13px;color:var(--text);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-meta{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rl);padding:11px 16px;font-size:13px;color:var(--text);z-index:999;transform:translateY(10px);opacity:0;transition:all .2s;pointer-events:none;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast i{font-size:17px}
+
+/* READONLY BANNER */
+.ro-banner{background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 28px;font-size:12.5px;color:var(--text3);display:flex;align-items:center;gap:8px}
+.ro-banner a{color:var(--accent2);text-decoration:none}
+.ro-banner a:hover{text-decoration:underline}
+
+@media(max-width:880px){aside{display:none}.stats-bar{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+{% if not user %}
+<div class="ro-banner">
+  <i class="ti ti-eye"></i>
+  You're viewing this list as a guest. <a href="{{ url_for('login') }}">Sign in</a> to manage entries.
+</div>
+{% endif %}
+
+<header>
+  <a class="logo" href="/animelist">anime<span>list</span></a>
+  <form class="search-wrap" method="get" action="/animelist">
+    <i class="ti ti-search"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="Search anime…">
+    {% if status_filter != 'All' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    {% if sort != 'added' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+  </form>
+  <div class="hright">
+    {% if user %}
+      <button class="btn-add" onclick="openAdd()"><i class="ti ti-plus"></i> Add anime</button>
+      <a class="btn-icon" href="{{ url_for('logout') }}" title="Sign out"><i class="ti ti-logout"></i></a>
+    {% else %}
+      <a class="btn-ghost" href="{{ url_for('login') }}"><i class="ti ti-login"></i> Sign in</a>
+    {% endif %}
+  </div>
+</header>
+
+<div class="app-body">
+  <aside>
+    <div class="nav-section">
+      <div class="nav-stitle">My List</div>
+      {% set nav_items = [
+        ('All', 'ti-list', counts.All),
+        ('Watching', None, counts.Watching),
+        ('Plan to Watch', None, counts['Plan to Watch']),
+        ('Completed', None, counts.Completed),
+        ('On Hold', None, counts['On Hold']),
+        ('Dropped', None, counts.Dropped),
+      ] %}
+      {% set dot_colors = {
+        'Watching': 'var(--watching)', 'Plan to Watch': 'var(--plan)',
+        'Completed': 'var(--completed)', 'On Hold': 'var(--hold)', 'Dropped': 'var(--dropped)'
+      } %}
+      {% for label, icon, cnt in nav_items %}
+        <a href="/animelist?status={{ label|urlencode }}{% if sort != 'added' %}&sort={{ sort }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="nav-item {{ 'active' if status_filter == label else '' }}">
+          {% if icon %}<i class="ti {{ icon }}"></i>
+          {% else %}<span class="sdot" style="background:{{ dot_colors[label] }}"></span>{% endif %}
+          {{ label|lower|capitalize if label != 'Plan to Watch' else 'Plan to watch' }}
+          {% if label == 'All' %}{% else %}{% endif %}
+          <span class="cnt">{{ cnt }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <main>
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">{{ stats.total }}</div></div>
+      <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--completed)">{{ stats.completed }}</div></div>
+      <div class="stat-card"><div class="stat-label">Watching</div><div class="stat-value" style="color:var(--watching)">{{ stats.watching }}</div></div>
+      <div class="stat-card"><div class="stat-label">Episodes</div><div class="stat-value">{{ stats.eps }}</div></div>
+      <div class="stat-card"><div class="stat-label">Avg score</div><div class="stat-value" style="color:#fbbf24">{{ stats.avg_score + ' ★' if stats.avg_score else '—' }}</div></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="filter-tabs">
+        {% for label in ['All','Watching','Plan to Watch','Completed','On Hold','Dropped'] %}
+          <a href="/animelist?status={{ label|urlencode }}{% if sort != 'added' %}&sort={{ sort }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}"
+             class="ftab {{ 'active' if status_filter == label else '' }}">
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+      <form method="get" action="/animelist" id="sort-form" style="display:inline">
+        {% if status_filter != 'All' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <select class="sort-sel" name="sort" onchange="document.getElementById('sort-form').submit()">
+          <option value="added" {{ 'selected' if sort=='added' }}>Recently added</option>
+          <option value="title" {{ 'selected' if sort=='title' }}>Title A–Z</option>
+          <option value="score" {{ 'selected' if sort=='score' }}>Score</option>
+          <option value="episodes" {{ 'selected' if sort=='episodes' }}>Episodes</option>
+        </select>
+      </form>
+      <div class="view-toggle" style="margin-left:auto">
+        <div class="vbtn active" id="vt" onclick="setView('table')" title="Table"><i class="ti ti-list"></i></div>
+        <div class="vbtn" id="vg" onclick="setView('grid')" title="Grid"><i class="ti ti-layout-grid"></i></div>
+      </div>
+    </div>
+
+    <!-- List -->
+    <div id="list-wrap">
+      {% if not anime_list %}
+      <div class="empty">
+        <i class="ti ti-device-tv"></i>
+        <h3>No anime here yet</h3>
+        <p>{% if user %}Click "Add anime" to get started.{% else %}The list is empty.{% endif %}</p>
+      </div>
+      {% else %}
+      <div id="table-view">
+        <table class="at">
+          <thead>
+            <tr>
+              <th>Title</th><th>Status</th><th>Progress</th><th>Score</th>
+              {% if user %}<th></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+          {% for a in anime_list %}
+            {% set sc = {
+              'Watching':('var(--watching)','var(--watching-dim)'),
+              'Plan to Watch':('var(--plan)','var(--plan-dim)'),
+              'Completed':('var(--completed)','var(--completed-dim)'),
+              'On Hold':('var(--hold)','var(--hold-dim)'),
+              'Dropped':('var(--dropped)','var(--dropped-dim)')
+            } %}
+            {% set col = sc.get(a.status, ('var(--text2)','var(--bg4)')) %}
+            <tr class="arow" id="row-{{ a.id }}">
+              <td>
+                <div class="tcell">
+                  <div class="thumb" id="thumb-{{ a.id }}">
+                    {% if a.thumbnail_url %}<img src="{{ a.thumbnail_url }}" alt="{{ a.title }}">
+                    {% else %}<i class="ti ti-device-tv"></i>{% endif %}
+                  </div>
+                  <div>
+                    <div class="ttitle">{{ a.title }}</div>
+                    <div class="tsub">{{ a.updated_at[:10] }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="sbadge" style="color:{{ col[0] }};background:{{ col[1] }}">{{ a.status }}</span></td>
+              <td>
+                <div class="epcell">
+                  {% if user %}<div class="epbtn" onclick="changeEp({{ a.id }}, -1)">−</div>{% endif %}
+                  <div class="epcnt" id="ep-{{ a.id }}">{{ a.eps_watched }}/{{ a.eps_total if a.eps_total else '?' }}</div>
+                  {% if user %}<div class="epbtn" onclick="changeEp({{ a.id }}, 1)">+</div>{% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="stars" id="stars-{{ a.id }}">
+                  {% for i in range(1,6) %}
+                  <span class="star {{ 'on' if i <= a.score else '' }}"
+                    {% if user %}onclick="setStar({{ a.id }}, {{ i }})"{% endif %}
+                    style="{{ '' if user else 'cursor:default' }}">★</span>
+                  {% endfor %}
+                </div>
+              </td>
+              {% if user %}
+              <td>
+                <div class="rowact">
+                  <div class="actbtn" onclick="openEdit({{ a.id }})"><i class="ti ti-pencil"></i></div>
+                  <div class="actbtn del" onclick="delAnime({{ a.id }})"><i class="ti ti-trash"></i></div>
+                </div>
+              </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div id="grid-view" style="display:none">
+        <div class="agrid">
+        {% for a in anime_list %}
+          {% set sc = {
+            'Watching':('var(--watching)','var(--watching-dim)'),
+            'Plan to Watch':('var(--plan)','var(--plan-dim)'),
+            'Completed':('var(--completed)','var(--completed-dim)'),
+            'On Hold':('var(--hold)','var(--hold-dim)'),
+            'Dropped':('var(--dropped)','var(--dropped-dim)')
+          } %}
+          {% set col = sc.get(a.status, ('var(--text2)','var(--bg4)')) %}
+          <div class="gcard" {% if user %}onclick="openEdit({{ a.id }})"{% endif %} id="gcard-{{ a.id }}">
+            <div class="gposter" id="gposter-{{ a.id }}">
+              {% if a.thumbnail_url %}<img src="{{ a.thumbnail_url }}" alt="{{ a.title }}">
+              {% else %}<i class="ti ti-device-tv"></i>{% endif %}
+              {% if user %}
+              <div class="gposter-overlay">
+                <div class="actbtn del" onclick="event.stopPropagation();delAnime({{ a.id }})" style="background:rgba(248,113,113,.2);border-color:var(--dropped)">
+                  <i class="ti ti-trash" style="color:var(--dropped)"></i>
+                </div>
+              </div>
+              {% endif %}
+              <div class="gsbadge" style="color:{{ col[0] }};background:{{ col[1] }}">{{ a.status }}</div>
+            </div>
+            <div class="ginfo">
+              <div class="gtitle">{{ a.title }}</div>
+              <div class="gmeta">{{ a.eps_watched }}/{{ a.eps_total if a.eps_total else '?' }} eps{{ ' · ' + '★' * a.score if a.score else '' }}</div>
+            </div>
+          </div>
+        {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+{% if user %}
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeOuter(event)">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mtitle" id="mtitle">Add anime</div>
+      <div class="mclose" onclick="closeModal()"><i class="ti ti-x"></i></div>
+    </div>
+
+    <div style="display:flex;gap:14px;margin-bottom:14px">
+      <div class="thumb-prev" id="thumb-prev"><i class="ti ti-device-tv"></i></div>
+      <div style="flex:1">
+        <div class="mfield" style="margin-bottom:0;position:relative">
+          <label>Title *</label>
+          <input type="text" id="f-title" placeholder="Anime title" oninput="titleChanged()" autocomplete="off">
+          <div id="ac-dropdown" class="ac-dropdown"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px" id="thumb-status"></div>
+      </div>
+    </div>
+
+    <div class="mrow">
+      <div class="mfield">
+        <label>Status</label>
+        <select id="f-status">
+          <option>Watching</option>
+          <option selected>Plan to Watch</option>
+          <option>Completed</option>
+          <option>On Hold</option>
+          <option>Dropped</option>
+        </select>
+      </div>
+      <div class="mfield">
+        <label>Score</label>
+        <div class="mstars" id="mstars">
+          <span class="mstar" data-v="1" onclick="setMStar(1)">★</span>
+          <span class="mstar" data-v="2" onclick="setMStar(2)">★</span>
+          <span class="mstar" data-v="3" onclick="setMStar(3)">★</span>
+          <span class="mstar" data-v="4" onclick="setMStar(4)">★</span>
+          <span class="mstar" data-v="5" onclick="setMStar(5)">★</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mrow">
+      <div class="mfield">
+        <label>Episodes watched</label>
+        <input type="number" id="f-epsw" min="0" value="0">
+      </div>
+      <div class="mfield">
+        <label>Total episodes</label>
+        <input type="number" id="f-epst" min="0" value="">
+      </div>
+    </div>
+
+    <div class="mfield">
+      <label>Notes</label>
+      <textarea id="f-notes" placeholder="Optional notes…"></textarea>
+    </div>
+
+    <div class="mftr">
+      <button class="mbtn-c" onclick="closeModal()">Cancel</button>
+      <button class="mbtn-s" id="mbtn-save" onclick="saveAnime()">Add to list</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="toast" id="toast"><i class="ti ti-check" id="ticon"></i><span id="tmsg"></span></div>
+
+<script>
+const IS_AUTHED = {{ 'true' if user else 'false' }};
+let editId = null, mScore = 0, curView = 'table';
+let titleTimer = null, pendingThumb = null;
+let acResults = [], acFocused = -1;
+
+// View toggle
+function setView(v){
+  curView = v;
+  document.getElementById('table-view').style.display = v==='table'?'':'none';
+  document.getElementById('grid-view').style.display = v==='grid'?'':'none';
+  document.getElementById('vt').classList.toggle('active', v==='table');
+  document.getElementById('vg').classList.toggle('active', v==='grid');
+}
+
+// Episode change
+function changeEp(id, delta){
+  const fd = new FormData();
+  fd.append('delta', delta);
+  fetch(`/animelist/anime/${id}/episode`, {method:'POST', body:fd})
+    .then(r=>r.json()).then(d=>{
+      if(d.ok){
+        const el = document.getElementById('ep-'+id);
+        const parts = el.textContent.split('/');
+        el.textContent = d.eps_watched + '/' + (parts[1]||'?');
+      }
+    });
+}
+
+// Star rating (table)
+function setStar(id, score){
+  const stars = document.querySelectorAll(`#stars-${id} .star`);
+  const cur = [...stars].filter(s=>s.classList.contains('on')).length;
+  const newScore = cur === score ? 0 : score;
+  const fd = new FormData(); fd.append('score', newScore);
+  fetch(`/animelist/anime/${id}/score`, {method:'POST', body:fd}).then(r=>r.json()).then(d=>{
+    if(d.ok) stars.forEach((s,i)=>s.classList.toggle('on', i < newScore));
+  });
+}
+
+// Modal score
+function setMStar(v){
+  mScore = mScore === v ? 0 : v;
+  document.querySelectorAll('.mstar').forEach(s=>s.classList.toggle('on', +s.dataset.v <= mScore));
+}
+
+// Open add modal
+function openAdd(){
+  if(!IS_AUTHED) return;
+  editId = null; mScore = 0;
+  document.getElementById('mtitle').textContent = 'Add anime';
+  document.getElementById('mbtn-save').textContent = 'Add to list';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-status').value = 'Plan to Watch';
+  document.getElementById('f-epsw').value = '0';
+  document.getElementById('f-epst').value = '';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('thumb-status').textContent = '';
+  document.querySelectorAll('.mstar').forEach(s=>s.classList.remove('on'));
+  setThumbPrev('');
+  hideAC();
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('f-title').focus(), 150);
+}
+
+// Open edit modal
+function openEdit(id){
+  if(!IS_AUTHED) return;
+  // grab data from DOM
+  const row = document.getElementById('row-'+id) || document.getElementById('gcard-'+id);
+  editId = id;
+  document.getElementById('mtitle').textContent = 'Edit anime';
+  document.getElementById('mbtn-save').textContent = 'Save changes';
+  // fetch current data via hidden data attrs we'll embed, or just reload — use fetch trick:
+  fetch(`/animelist/anime/${id}/data`).then(r=>r.json()).then(d=>{
+    document.getElementById('f-title').value = d.title;
+    document.getElementById('f-status').value = d.status;
+    document.getElementById('f-epsw').value = d.eps_watched;
+    document.getElementById('f-epst').value = d.eps_total || '';
+    document.getElementById('f-notes').value = d.notes || '';
+    mScore = d.score || 0;
+    document.querySelectorAll('.mstar').forEach(s=>s.classList.toggle('on', +s.dataset.v <= mScore));
+    setThumbPrev(d.thumbnail_url);
+    document.getElementById('thumb-status').textContent = d.thumbnail_url ? '✓ Thumbnail loaded' : 'No thumbnail';
+    hideAC();
+    document.getElementById('overlay').classList.add('open');
+  });
+}
+
+function setThumbPrev(url){
+  const el = document.getElementById('thumb-prev');
+  if(url) el.innerHTML = `<img src="${url}" alt="">`;
+  else el.innerHTML = '<i class="ti ti-device-tv"></i>';
+}
+
+function titleChanged(){
+  clearTimeout(titleTimer);
+  const q = document.getElementById('f-title').value.trim();
+  if(!q){ hideAC(); return; }
+  titleTimer = setTimeout(()=>fetchSuggestions(q), 350);
+}
+
+async function fetchSuggestions(q){
+  if(q.length < 2){ hideAC(); return; }
+  document.getElementById('thumb-status').innerHTML = 'Searching…<span class="loader"></span>';
+  try{
+    const r = await fetch(`/animelist/anime/search_suggestions?q=${encodeURIComponent(q)}`);
+    acResults = await r.json();
+    showAC(acResults);
+    if(!acResults.length) document.getElementById('thumb-status').textContent = 'No results found';
+    else document.getElementById('thumb-status').textContent = '';
+  } catch(e){ hideAC(); document.getElementById('thumb-status').textContent = ''; }
+}
+
+function showAC(results){
+  const dd = document.getElementById('ac-dropdown');
+  if(!results.length){ hideAC(); return; }
+  acFocused = -1;
+  dd.innerHTML = results.map((item,i)=>`
+    <div class="ac-item" data-i="${i}" onmousedown="selectAC(${i})">
+      <div class="ac-thumb">${item.thumbnail?`<img src="${escHtml(item.thumbnail)}" alt="">`:
+        '<i class="ti ti-device-tv"></i>'}</div>
+      <div class="ac-info">
+        <div class="ac-title">${escHtml(item.title_english||item.title)}</div>
+        <div class="ac-meta">${escHtml([item.type,item.year?String(item.year):''].filter(Boolean).join(' · '))}</div>
+      </div>
+    </div>`).join('');
+  dd.style.display = 'block';
+}
+
+function hideAC(){
+  document.getElementById('ac-dropdown').style.display = 'none';
+  acResults = []; acFocused = -1;
+}
+
+function selectAC(i){
+  const item = acResults[i];
+  if(!item) return;
+  document.getElementById('f-title').value = item.title_english || item.title;
+  pendingThumb = {thumbnail: item.thumbnail, eps_total: item.eps_total, mal_id: item.mal_id};
+  if(item.thumbnail){ setThumbPrev(item.thumbnail); document.getElementById('thumb-status').textContent = '✓ Thumbnail found'; }
+  else document.getElementById('thumb-status').textContent = 'No thumbnail';
+  if(item.eps_total && !document.getElementById('f-epst').value)
+    document.getElementById('f-epst').value = item.eps_total;
+  hideAC();
+}
+
+function updateACFocus(){
+  document.querySelectorAll('#ac-dropdown .ac-item').forEach((el,i)=>el.classList.toggle('focused',i===acFocused));
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function saveAnime(){
+  const title = document.getElementById('f-title').value.trim();
+  if(!title){ document.getElementById('f-title').focus(); return; }
+  const btn = document.getElementById('mbtn-save');
+  btn.innerHTML = 'Saving…<span class="loader"></span>';
+  btn.disabled = true;
+  const fd = new FormData();
+  fd.append('title', title);
+  fd.append('status', document.getElementById('f-status').value);
+  fd.append('eps_watched', document.getElementById('f-epsw').value||0);
+  fd.append('eps_total', document.getElementById('f-epst').value||0);
+  fd.append('score', mScore);
+  fd.append('notes', document.getElementById('f-notes').value);
+  const url = editId ? `/animelist/anime/${editId}/edit` : '/animelist/anime/add';
+  try{
+    const r = await fetch(url, {method:'POST', body:fd});
+    const d = await r.json();
+    if(d.ok){ closeModal(); showToast(editId?'Changes saved!':'Anime added!'); setTimeout(()=>location.reload(), 400); }
+    else showToast('Error: '+(d.error||'unknown'), 'ti-alert-circle');
+  } catch(e){ showToast('Network error','ti-alert-circle'); }
+  btn.textContent = editId?'Save changes':'Add to list';
+  btn.disabled = false;
+}
+
+async function delAnime(id){
+  if(!confirm('Remove this anime from your list?')) return;
+  const fd = new FormData();
+  const r = await fetch(`/animelist/anime/${id}/delete`, {method:'POST', body:fd});
+  const d = await r.json();
+  if(d.ok){ showToast('Removed'); setTimeout(()=>location.reload(), 400); }
+}
+
+function closeModal(){ hideAC(); document.getElementById('overlay').classList.remove('open'); }
+function closeOuter(e){ if(e.target===document.getElementById('overlay')) closeModal(); }
+
+// Keyboard nav for autocomplete
+document.addEventListener('keydown', function(e){
+  const dd = document.getElementById('ac-dropdown');
+  if(!dd || dd.style.display==='none') return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); acFocused=Math.min(acFocused+1,acResults.length-1); updateACFocus(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); acFocused=Math.max(acFocused-1,-1); updateACFocus(); }
+  else if(e.key==='Enter' && acFocused>=0){ e.preventDefault(); selectAC(acFocused); }
+  else if(e.key==='Escape'){ hideAC(); }
+});
+document.addEventListener('click', function(e){
+  const title = document.getElementById('f-title');
+  const dd = document.getElementById('ac-dropdown');
+  if(title && dd && !title.contains(e.target) && !dd.contains(e.target)) hideAC();
+});
+
+let toastT;
+function showToast(msg, icon='ti-check'){
+  document.getElementById('tmsg').textContent = msg;
+  document.getElementById('ticon').className = 'ti '+icon;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
